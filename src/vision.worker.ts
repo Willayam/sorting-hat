@@ -4,6 +4,17 @@ import binary from '@mediapipe/tasks-vision/vision_wasm_module_internal.wasm?url
 import { choose, clamp, range, type Head } from './focus'
 import { Profile } from './profile'
 
+// The tracker only needs local model files. MediaPipe also schedules usage
+// reports when a session lasts long enough. Restrict fetch in this dedicated
+// worker, including when a copy is served without a Content Security Policy.
+const fetchAsset = globalThis.fetch.bind(globalThis)
+globalThis.fetch = async (input, init) => {
+  const request = new Request(input, init)
+  if (request.method !== 'GET' || new URL(request.url).origin !== self.location.origin)
+    throw new TypeError('The tracker can only read local assets')
+  return fetchAsset(request, { redirect: 'error' })
+}
+
 const profile = new Profile()
 
 let face: FaceLandmarker

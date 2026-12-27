@@ -1,4 +1,5 @@
 import { understand, type Answer } from './answers'
+import { Swedish } from './swedish'
 import { sv, t } from './language'
 import { notice, el } from './dom'
 import type { Question } from './stories'
@@ -23,7 +24,7 @@ type Recognizer = {
 type SpeechWindow = Window & { SpeechRecognition?: Recognizer; webkitSpeechRecognition?: Recognizer }
 const speech = window as SpeechWindow
 const Engine = speech.SpeechRecognition ?? speech.webkitSpeechRecognition
-const options: Options = { langs: [sv ? 'sv-SE' : 'en-US'], processLocally: true }
+const options: Options = { langs: ['en-US'], processLocally: true }
 
 function english(question: Question, text: string): Answer {
   const clean = (s: string) =>
@@ -45,95 +46,98 @@ function english(question: Question, text: string): Answer {
 }
 
 export class Ears {
+  private swedish = new Swedish()
   private recognition?: Recognition
+  private active?: AbortController
   private installed = false
-  private session = 0
   private button = el<HTMLButtonElement>('speak')
 
-  // Never fall back to a cloud-backed recognizer. Tapping the two answers
-  // works even in browsers that only support remote speech recognition.
   constructor() {
-    // Some embedded browsers expose the API without a working speech
-    // service. Only ask the OS about packs when a visitor chooses Speak.
-    this.button.hidden = !Engine?.available || !('processLocally' in Engine.prototype)
+    // Never use a cloud-backed recognizer. Tapping the two answers works everywhere.
+    this.button.hidden = sv
+      ? !navigator.mediaDevices?.getUserMedia || !window.AudioWorkletNode || !window.WebAssembly
+      : !Engine?.available || !('processLocally' in Engine.prototype)
     this.label()
   }
 
-  private label() {
-    this.button.textContent = this.recognition ? t('Listening…', 'Lyssnar…') : t('Speak', 'Svara med rösten')
-    this.button.setAttribute('aria-pressed', String(!!this.recognition))
+  private label(text = t('Speak', 'Svara med rösten')) {
+    this.button.textContent = text
+    this.button.setAttribute('aria-pressed', String(!!this.active))
   }
 
   stop() {
-    this.session++
-    const active = this.recognition
+    this.active?.abort()
+    this.active = undefined
+    const mic = this.recognition
     this.recognition = undefined
-    active?.abort()
+    mic?.abort()
     this.label()
   }
 
-  async toggle(q: Question, reply: (answer: Answer) => void) {
-    if (this.recognition) return this.stop()
-    if (!Engine || this.button.hidden || this.button.disabled) return
-    const session = ++this.session
+  close() {
+    this.stop()
+    this.swedish.close()
+  }
+
+  async toggle(q: Question, ac: AudioContext, reply: (answer: Answer) => void) {
+    if (this.active) return this.stop()
+    if (this.button.hidden) return
+    notice('')
+    this.active = new AbortController()
+    const { signal } = this.active
+    const status = (text: string) => {
+      if (!signal.aborted) this.label(text)
+    }
+    const result = (text?: string) => {
+      if (signal.aborted) return
+      this.stop()
+      if (text === undefined) return
+      const answer = sv ? understand(q, text) : english(q, text)
+      reply(answer === 'unmatched' ? null : answer)
+    }
+    const failed = () => {
+      if (signal.aborted) return
+      this.stop()
+      notice(t('Tap an answer or try the microphone again.', 'Välj en bild eller prova mikrofonen igen.'))
+    }
     try {
-      if (!this.installed) {
-        this.button.disabled = true
-        const state = await Engine.available(options)
-        if (this.session !== session) return
-        this.installed = state === 'available'
-        if (!this.installed && (state !== 'downloadable' || !Engine.install)) {
-          this.button.hidden = true
-          notice(t('Local speech is unavailable. Tap either answer.', 'Talstödet saknas. Välj en bild.'))
-          return
-        }
+      if (sv) {
+        result(await this.swedish.answer(ac, status, signal))
+        return
       }
+      if (!Engine) return this.stop()
       if (!this.installed) {
-        if (
-          !Engine.install ||
-          !confirm(
-            t(
-              'Download the English speech pack? Answers are processed on this device.',
-              'Hämta svenskt talstöd? Dina svar tolkas på den här enheten.',
-            ),
-          )
-        )
-          return
-        this.button.textContent = t('Downloading…', 'Hämtar…')
-        this.installed = await Engine.install(options)
-        if (!this.installed) throw Error('Speech pack unavailable')
-        if (this.session !== session) return
+        status('Checking…')
+        const state = await Engine.available(options)
+        if (signal.aborted) return
+        this.installed = state === 'available'
+        if (!this.installed) {
+          if (state !== 'downloadable' || !Engine.install) {
+            this.button.hidden = true
+            notice('Local speech is unavailable. Tap either answer.')
+            return this.stop()
+          }
+          if (!confirm('Download the English speech pack? Answers are processed on this device.'))
+            return this.stop()
+          status('Downloading…')
+          this.installed = await Engine.install(options)
+          if (signal.aborted) return
+          if (!this.installed) return failed()
+        }
       }
       const mic = new Engine()
       mic.processLocally = true
-      if (mic.processLocally !== true) throw Error('On-device speech unavailable')
+      if (mic.processLocally !== true) return failed()
       mic.lang = options.langs[0]
-      mic.maxAlternatives = 3
+      mic.maxAlternatives = 1
       this.recognition = mic
-      mic.onresult = ({ results }) => {
-        if (this.session !== session) return
-        const heard = results[0]?.[0]?.transcript ?? ''
-        const answer = sv ? understand(q, heard) : english(q, heard)
-        this.stop()
-        reply(answer === 'unmatched' ? null : answer)
-      }
-      mic.onend = () => {
-        if (this.session === session) this.stop()
-      }
-      mic.onerror = () => {
-        if (this.session !== session) return
-        this.stop()
-        notice(t('Tap an answer or try the microphone again.', 'Välj en bild eller prova mikrofonen igen.'))
-      }
+      mic.onresult = ({ results }) => result(results[0]?.[0]?.transcript ?? '')
+      mic.onend = () => result()
+      mic.onerror = failed
       mic.start()
+      status('Listening…')
     } catch {
-      if (this.session === session) {
-        this.stop()
-        notice(t('Voice unavailable. Tap either answer.', 'Talstödet saknas. Välj en bild.'))
-      }
-    } finally {
-      this.button.disabled = false
-      this.label()
+      failed()
     }
   }
 }

@@ -44,7 +44,8 @@ Keep `.env` private. Never use a `VITE_` prefix for the key. Git ignores the key
 
 - Choose **Wear the hat** and allow the camera. One person stands or sits in the middle. If you have no camera or decline access, the sample guest works through the whole ceremony.
 - Tap an illustration, press **1** or **2**, or use the arrow keys. Press **R** to replay a question or **Backspace** to change your last answer. **M** mutes the sound, **F** toggles fullscreen and **Esc** leaves the ceremony.
-- The **Speak** button checks whether your browser offers [on-device speech recognition](https://developer.mozilla.org/en-US/docs/Web/API/SpeechRecognition/available_static) for the selected language. It may offer to download a language pack. Tap the button to speak one answer. Try “one” or “two” in English and “ett” or “två” in Swedish.
+- For Swedish speech, select **Svenska** and tap **Svara med rösten** after a question. The first time, approve the optional 35 MB download and microphone access. When you see **Lyssnar…**, say the answer in your own words, or say “ett” or “två”. Tap again to cancel. The microphone closes after each answer.
+- In English, **Speak** appears on browsers that provide [on-device speech recognition](https://developer.mozilla.org/en-US/docs/Web/API/SpeechRecognition/available_static). Your browser may need to download an English language pack. Say “one” or “two”, or name the choice.
 - Choose **Save portrait** to download a 1200 × 1800 JPEG. **Play again** starts the next round.
 
 Camera images, speech recognition and sorting stay on the device. The page never uploads portraits or asks for a service key. It stops the camera at the result or when you exit. If the hat cannot load, check that your browser has WebGL 2 and graphics acceleration enabled.
@@ -55,9 +56,12 @@ Camera images, speech recognition and sorting stay on the device. The page never
 - [Sorting](src/sorting.ts) uses two answers per adventure. Matching houses finish in four questions. A split vote adds a fifth question about the two houses in play.
 - [Hat animation](src/hat.ts) drives the leather folds from the audio waveform. [The stage](src/stage.ts) draws the guest, scarf and house reveal. [The portrait](src/card.ts) lays out the souvenir.
 - [Camera tracking](src/vision.worker.ts) runs MediaPipe in a worker. The camera-free mode skips that download.
+- [Swedish speech](src/swedish.ts) uses [KB-Whisper tiny](https://huggingface.co/KBLab/kb-whisper-tiny) on your device. [Answer matching](src/answers.ts) checks the two choices for synonyms, uncertainty and corrections. Adjust the aliases in the Swedish stories to match your questions.
 
 ## Publish a copy
 
 Run `npm run build`, then `npm run preview` to check the build. Upload only `dist/` to a static host on HTTPS. Keep the trailing slash on the address if you host in a folder. The browser needs a secure origin to use the camera. No server credentials are needed in production.
+
+The included `_headers` file enables faster Swedish speech on Cloudflare Pages and Netlify. On other hosts, serve the page and its workers with `Cross-Origin-Opener-Policy: same-origin` and `Cross-Origin-Embedder-Policy: require-corp` to enable multiple CPU threads. Without those headers, the model runs on one thread and may take a few seconds longer to answer.
 
 You’re welcome to copy, adapt and test this code. This is an unofficial fan experiment. The fictional guest is generated artwork. Third-party names, characters and assets belong to their owners. Use your own artwork, voice and branding for your project. [Component credits](public/credits/Components.txt)

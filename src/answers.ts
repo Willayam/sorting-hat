@@ -129,7 +129,7 @@ export function understand(question: Question, heard: string): Answer | 'unmatch
     return 'again'
   // Room chatter and requests for help can mention a real option.
   if (
-    /^(?:var är (?:min|din|mamma|pappa)|vem är|ska jag säga|vad ska|vilken ska|kan (?:du|ni) hjälpa|du får (?:bestämma|välja)|(?:jag|vi) vill gå hem|jag ska tänka|jag måste tänka|.* står där$)/u.test(
+    /^(?:var är (?:min|din|mamma|pappa)|vem är|ska jag säga|vad ska(?: |$)|vilken ska|kan (?:du|ni) hjälpa|du får (?:bestämma|välja)|(?:jag|vi) vill gå hem|jag ska tänka|jag måste tänka|.* står där$)/u.test(
       s,
     )
   )

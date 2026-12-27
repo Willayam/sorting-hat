@@ -14,3 +14,14 @@ SIL Open Font License. Font licenses are included here.
 
 Meshoptimizer decoder by Arseny Kapoulkine, MIT license
 https://github.com/zeux/meshoptimizer
+
+KB-Whisper tiny, Swedish, KBLab at the National Library of Sweden.
+https://huggingface.co/KBLab/kb-whisper-tiny/tree/76d796af43a50fa34321efa562c9b9887a187463
+Apache License 2.0. The file ggml-model-q5_0.bin was split into two parts
+for static hosting. Concatenating them restores the original file.
+SHA256 98d46b7d23e5528d006e8a42e29eb0cb39b44bed94e1329f10f57d1fd15c658b
+
+Whisper, whisper.cpp and whisper.node WASM, MIT licenses
+https://github.com/openai/whisper
+https://github.com/ggml-org/whisper.cpp
+https://github.com/mybigday/whisper.node

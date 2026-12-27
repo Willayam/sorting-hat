@@ -134,6 +134,7 @@ export class Ceremony {
   }
   private home() {
     this.clean()
+    this.ears.close()
     this.camera.close()
     this.started = false
     this.sound.reset()
@@ -270,7 +271,7 @@ export class Ceremony {
 
   private speakAnswer() {
     if (this.state.phase !== 'listening') return
-    void this.ears.toggle(questions[this.current], (answer) => {
+    void this.ears.toggle(questions[this.current], this.sound.ac, (answer) => {
       if (answer === 'again') this.repeat()
       else if (answer === null)
         notice(
@@ -298,6 +299,7 @@ export class Ceremony {
   private async choose(index: 0 | 1) {
     if (!this.current || !['speaking', 'listening'].includes(this.state.phase)) return
     if (el('options').hidden) return
+    notice('')
     this.invalidate()
     const token = this.epoch
     const id = this.current
@@ -353,6 +355,7 @@ export class Ceremony {
   }
 
   private async finish() {
+    this.ears.close()
     this.phase('result')
     const token = this.epoch
     this.inactive = clock() + 4.4

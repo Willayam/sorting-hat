@@ -164,7 +164,7 @@ export const questions: Record<string, Question> = {
       answer(
         12,
         'Picknick',
-        'picknicken|pick nick|picnick|piknik|picknicka|äta|bjuda|bjuder|fika|mat|fikar|fikakorg|picknickkorg|matsäck|maten|smörgås|mackor|picnic|picknik|piknick|pannkakor|äter|bjuda in|käka',
+        'picknicken|pick nick|fick nick|picnick|piknik|picknicka|äta|bjuda|bjuder|fika|mat|fikar|fikakorg|picknickkorg|matsäck|maten|smörgås|mackor|picnic|picknik|piknick|pannkakor|äter|bjuda in|käka',
         end('hufflepuff', 'Ingen ska behöva äta ensam. Inte ens den som äter fjorton smörgåsar!'),
       ),
       answer(
@@ -466,7 +466,7 @@ export const questions: Record<string, Question> = {
       answer(
         44,
         'Köra släden',
-        'släde|släden|köra|kör|styra|styr|åka släde|åka|åker|slädet|slädarna|slädtur|slädan|köra den|köra själv|hålla i tömmarna|kusken|ratt|chaufför',
+        'släde|släden|köra|kör|köras|styra|styr|åka släde|åka|åker|slädet|slädarna|slädtur|slädan|köra den|köra själv|hålla i tömmarna|kusken|ratt|chaufför',
         end('slytherin', 'Du tar täten och visar vägen. Håll i dig, snögubben!'),
       ),
     ],
@@ -669,7 +669,7 @@ export const finalQuestions = {
       answer(
         35,
         'Ordnar en fest',
-        'fest|festen|en fest|kalas|kalaset|ordnar|ordna|bjuder|party|partyt|festar|festa|bjuda|bjuder in|dansa|disco|disko|kompisar|kalasa|fixa fest',
+        'fest|festen|en fest|fäst|kalas|kalaset|ordnar|ordna|bjuder|party|partyt|festar|festa|bjuda|bjuder in|dansa|disco|disko|kompisar|kalasa|fixa fest',
         'hufflepuff',
       ),
     ],

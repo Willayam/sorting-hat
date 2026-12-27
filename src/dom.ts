@@ -7,7 +7,7 @@ export function notice(text: string, duration = 3900) {
   n.textContent = text
   n.hidden = !text
   clearTimeout(timer)
-  timer = window.setTimeout(() => (n.hidden = true), duration)
+  if (text) timer = window.setTimeout(() => (n.hidden = true), duration)
 }
 export function busy(text = '') {
   el('busy').hidden = !text

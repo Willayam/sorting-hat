@@ -330,10 +330,12 @@ export function secondCaption(id: string) {
 export function setLanguage() {
   document.documentElement.lang = sv ? 'sv' : 'en'
   if (sv) {
-    for (const element of document.querySelectorAll<HTMLElement>('[data-sv]'))
+    document.querySelectorAll<HTMLElement>('[data-sv]').forEach((element) => {
       element.textContent = element.dataset.sv!
-    for (const element of document.querySelectorAll<HTMLElement>('[data-sv-label]'))
+    })
+    document.querySelectorAll<HTMLElement>('[data-sv-label]').forEach((element) => {
       element.setAttribute('aria-label', element.dataset.svLabel!)
+    })
     document.title = 'Sorteringshatten · William Larsten'
     return
   }

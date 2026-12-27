@@ -9,6 +9,9 @@ const headers = {
 export default defineConfig({
   base: './',
   plugins: [speechAssets()],
+  // The tracking worker starts only after camera consent. Discover its
+  // dependency up front so Vite never reloads a visitor's first round.
+  optimizeDeps: { include: ['@mediapipe/tasks-vision'] },
   server: { headers },
   preview: { headers },
   worker: { format: 'es' },

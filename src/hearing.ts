@@ -52,24 +52,15 @@ export class Ears {
 
   // Never fall back to a cloud-backed recognizer. Tapping the two answers
   // works even in browsers that only support remote speech recognition.
-  async check() {
-    if (!Engine?.available || !('processLocally' in Engine.prototype)) return
-    try {
-      const state = await Engine.available(options)
-      this.installed = state === 'available'
-      this.button.hidden = !this.installed && (!Engine.install || state !== 'downloadable')
-      this.label()
-    } catch {
-      /* Local speech is unavailable in this browser. */
-    }
+  constructor() {
+    // Some embedded browsers expose the API without a working speech
+    // service. Only ask the OS about packs when a visitor chooses Speak.
+    this.button.hidden = !Engine?.available || !('processLocally' in Engine.prototype)
+    this.label()
   }
 
   private label() {
-    this.button.textContent = this.recognition
-      ? t('Listening…', 'Lyssnar…')
-      : this.installed
-        ? t('Speak', 'Svara med rösten')
-        : t('Enable voice', 'Aktivera tal')
+    this.button.textContent = this.recognition ? t('Listening…', 'Lyssnar…') : t('Speak', 'Svara med rösten')
     this.button.setAttribute('aria-pressed', String(!!this.recognition))
   }
 
@@ -87,6 +78,17 @@ export class Ears {
     const session = ++this.session
     try {
       if (!this.installed) {
+        this.button.disabled = true
+        const state = await Engine.available(options)
+        if (this.session !== session) return
+        this.installed = state === 'available'
+        if (!this.installed && (state !== 'downloadable' || !Engine.install)) {
+          this.button.hidden = true
+          notice(t('Local speech is unavailable. Tap either answer.', 'Talstödet saknas. Välj en bild.'))
+          return
+        }
+      }
+      if (!this.installed) {
         if (
           !Engine.install ||
           !confirm(
@@ -97,7 +99,6 @@ export class Ears {
           )
         )
           return
-        this.button.disabled = true
         this.button.textContent = t('Downloading…', 'Hämtar…')
         this.installed = await Engine.install(options)
         if (!this.installed) throw Error('Speech pack unavailable')

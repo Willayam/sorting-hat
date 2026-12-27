@@ -500,7 +500,6 @@ export class Ceremony {
     demo.onclick = () => void this.begin(true)
     el('backup').onclick = () => void this.begin(true)
     el('speak').onclick = () => this.speakAnswer()
-    void this.ears.check()
     el('exit').onclick = () => this.home()
     el('volume').onclick = () => this.muted(!this.sound.mute)
     el('full').hidden = !document.fullscreenEnabled

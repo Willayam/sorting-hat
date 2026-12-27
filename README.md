@@ -44,7 +44,7 @@ Keep `.env` private. Never use a `VITE_` prefix for the key. Git ignores the key
 
 - Choose **Wear the hat** and allow the camera. One person stands or sits in the middle. If you have no camera or decline access, the sample guest works through the whole ceremony.
 - Tap an illustration, press **1** or **2**, or use the arrow keys. Press **R** to replay a question or **Backspace** to change your last answer. **M** mutes the sound, **F** toggles fullscreen and **Esc** leaves the ceremony.
-- A voice button appears when your browser supports [on-device speech recognition](https://developer.mozilla.org/en-US/docs/Web/API/SpeechRecognition/available_static) for the selected language. It may offer to download a language pack. Tap the button to speak one answer. Try “one” or “two” in English and “ett” or “två” in Swedish.
+- The **Speak** button checks whether your browser offers [on-device speech recognition](https://developer.mozilla.org/en-US/docs/Web/API/SpeechRecognition/available_static) for the selected language. It may offer to download a language pack. Tap the button to speak one answer. Try “one” or “two” in English and “ett” or “två” in Swedish.
 - Choose **Save portrait** to download a 1200 × 1800 JPEG. **Play again** starts the next round.
 
 Camera images, speech recognition and sorting stay on the device. The page never uploads portraits or asks for a service key. It stops the camera at the result or when you exit. If the hat cannot load, check that your browser has WebGL 2 and graphics acceleration enabled.

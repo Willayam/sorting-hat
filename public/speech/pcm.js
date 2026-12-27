@@ -1,4 +1,3 @@
-/* global AudioWorkletProcessor, sampleRate, registerProcessor */
 // Send 20 ms frames at 16 kHz. No microphone audio reaches the speakers.
 class Microphone extends AudioWorkletProcessor {
   constructor() {

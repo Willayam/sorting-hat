@@ -1,0 +1,191 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="theme-color" content="#070c19" />
+    <title>The Sorting Hat · William Larsten</title>
+    <meta
+      name="description"
+      content="Try on a talking 3D hat, follow two little adventures and save your house portrait. Swedish narration with English or Swedish captions."
+    />
+    <meta property="og:title" content="The Sorting Hat · William Larsten" />
+    <meta
+      property="og:description"
+      content="A talking hat, two adventures and a house portrait. Play with or without a camera."
+    />
+    <link rel="icon" href="./mark.svg" />
+    <link rel="preload" href="./art/hall.webp" as="image" />
+  </head>
+  <body data-phase="welcome" class="loading">
+    <svg xmlns="http://www.w3.org/2000/svg" aria-hidden="true" class="symbols">
+      <symbol id="i-camera" viewBox="0 0 24 24">
+        <path d="M3 6h4l2-3h6l2 3h4q1 0 1 1v12q0 1-1 1H3q-1 0-1-1V7q0-1 1-1Z" />
+        <circle cx="12" cy="13" r="4" />
+      </symbol>
+      <symbol id="i-volume" viewBox="0 0 24 24">
+        <path d="M3 9h4l5-4v14l-5-4H3ZM16 8q4 4 0 8m3-11q7 7 0 14" />
+      </symbol>
+      <symbol id="i-muted" viewBox="0 0 24 24"><path d="M3 9h4l5-4v14l-5-4H3Zm13 0 6 6m-6 0 6-6" /></symbol>
+      <symbol id="i-code" viewBox="0 0 24 24"><path d="m7 7-5 5 5 5m10-10 5 5-5 5M14 4l-4 16" /></symbol>
+      <symbol id="i-expand" viewBox="0 0 24 24"><path d="M4 10V4h6m4 0h6v6M4 14v6h6m4 0h6v-6" /></symbol>
+      <symbol id="i-close" viewBox="0 0 24 24"><path d="m6 6 12 12M6 18 18 6" /></symbol>
+      <symbol id="i-next" viewBox="0 0 24 24"><path d="M3 12h18m-7-7 7 7-7 7" /></symbol>
+      <symbol id="i-play" viewBox="0 0 24 24"><path d="m7 4 13 8L7 20Z" /></symbol>
+      <symbol id="i-save" viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5" /></symbol>
+      <symbol id="i-return" viewBox="0 0 24 24"><path d="M3 5v6h6m-6 0a9 9 0 1 1 1.6 7" /></symbol>
+      <symbol id="i-star" viewBox="0 0 24 24">
+        <path
+          d="M12 1C13.4 10 14 10.6 23 12 14 13.4 13.4 14 12 23 10.6 14 10 13.4 1 12 10 10.6 10.6 10 12 1Z"
+          fill="currentColor"
+          stroke="none"
+        />
+      </symbol>
+    </svg>
+    <main id="show">
+      <canvas id="scene" aria-hidden="true"></canvas>
+      <img id="keepsake" alt="" hidden />
+      <nav id="nav" aria-label="Navigation">
+        <a class="back-link" href="https://williamlarsten.com/experiments"
+          ><svg><use href="#i-next" /></svg><span data-sv="Experiment">Experiments</span></a
+        >
+        <a class="language" id="language" href="?lang=sv" lang="sv">Svenska</a>
+      </nav>
+      <section id="welcome" aria-labelledby="name">
+        <p class="eyebrow"><span></span><b data-sv="Sorteringsceremonin">The Ceremony</b><span></span></p>
+        <h1 id="name" data-sv="Sorteringshatten">The Sorting Hat</h1>
+        <p class="tagline" data-sv="Vilket elevhem tillhör du?">Which house will you join?</p>
+        <div class="start">
+          <button class="gold" id="start" disabled>
+            <svg><use href="#i-camera" /></svg><span data-sv="Ta på dig hatten">Wear the hat</span>
+          </button>
+          <button class="text" id="demo" disabled>
+            <svg><use href="#i-play" /></svg><span data-sv="Prova utan kamera">Try without a camera</span>
+          </button>
+        </div>
+        <p class="detail" data-sv="Svenskt tal och svensk text">Swedish audio · English captions</p>
+        <p class="privacy" data-sv="Kamerabilden stannar på din enhet.">Your camera stays on this device.</p>
+      </section>
+      <button id="make" class="text">
+        <svg><use href="#i-code" /></svg><span data-sv="Gör en egen">Make your own</span>
+      </button>
+      <section id="invitation" hidden>
+        <div class="finder"><i></i><i></i><i></i><i></i><span></span></div>
+        <h2 id="where" data-sv="Ställ dig i mitten">Move to the centre</h2>
+      </section>
+      <section id="dialogue" hidden>
+        <div id="options" hidden>
+          <button class="choice" id="left">
+            <span class="medal"><b></b></span><strong></strong>
+          </button>
+          <button class="choice" id="right">
+            <span class="medal"><b></b></span><strong></strong>
+          </button>
+        </div>
+        <div id="subtitles">
+          <p class="eyebrow" id="chapter"><span></span><b></b><span></span></p>
+          <p id="subtitle" role="status"></p>
+          <div id="listening" hidden>
+            <button id="again" class="text" hidden>
+              <svg><use href="#i-return" /></svg><span data-sv="Hör igen">Replay</span>
+            </button>
+            <button id="speak" class="text" hidden></button>
+          </div>
+        </div>
+      </section>
+      <section id="after" hidden>
+        <button id="photo" class="quiet">
+          <svg><use href="#i-save" /></svg><span data-sv="Spara kort">Save portrait</span>
+        </button>
+        <button id="next" class="gold">
+          <span data-sv="Spela igen">Play again</span><svg><use href="#i-next" /></svg>
+        </button>
+      </section>
+      <div id="live" class="sr" aria-live="polite"></div>
+      <aside id="tools">
+        <button id="exit" class="circle" aria-label="Exit" data-sv-label="Avsluta" hidden>
+          <svg><use href="#i-close" /></svg>
+        </button>
+        <button id="volume" class="circle" aria-label="Mute" data-sv-label="Ljud av">
+          <svg><use href="#i-volume" /></svg>
+        </button>
+        <button id="full" class="circle" aria-label="Fullscreen" data-sv-label="Helskärm">
+          <svg><use href="#i-expand" /></svg>
+        </button>
+      </aside>
+      <div id="busy" hidden role="status">
+        <svg><use href="#i-star" /></svg><span></span>
+      </div>
+      <p id="notice" role="status" hidden></p>
+    </main>
+    <dialog id="panel" aria-labelledby="panel-title">
+      <form method="dialog">
+        <button class="circle close" aria-label="Close" data-sv-label="Stäng">
+          <svg><use href="#i-close" /></svg>
+        </button>
+        <h2 id="panel-title" data-sv="Ingen kamera?">No camera?</h2>
+        <p
+          data-sv="Hatten ser dig inte. Tillåt kameran i webbläsaren eller låna ett ansikte för den här omgången."
+        >
+          The hat can’t see you. Allow camera access in your browser or borrow a face for this round.
+        </p>
+        <button type="button" class="gold" id="backup" data-sv="Prova utan kamera">
+          Try without a camera
+        </button>
+      </form>
+    </dialog>
+    <dialog id="kit" aria-labelledby="kit-title">
+      <form method="dialog">
+        <button class="circle close" aria-label="Close" data-sv-label="Stäng">
+          <svg><use href="#i-close" /></svg>
+        </button>
+        <h2 id="kit-title" data-sv="Gör en egen">Make your own</h2>
+        <p
+          data-sv="Hämta allt, inklusive hatten, den svenska rösten och frågorna. Du behöver ingen nyckel för att spela."
+        >
+          Take the 3D hat, the Swedish voice and all the questions. You can play without a key.
+        </p>
+        <div class="downloads">
+          <a class="gold" href="https://github.com/Willayam/sorting-hat/archive/refs/heads/main.zip"
+            ><svg><use href="#i-save" /></svg><span data-sv="Hämta ZIP">Download ZIP</span></a
+          >
+          <a href="https://github.com/Willayam/sorting-hat/generate" data-sv="Använd GitHub-mallen"
+            >Use GitHub template</a
+          >
+        </div>
+        <p data-sv="Packa upp och kör i mappen med Node.js 22.18 eller senare.">
+          Unzip, then run these commands in the folder with Node.js 22.18 or newer.
+        </p>
+        <div class="snippet">
+          <pre id="commands">
+npm ci
+npm start</pre
+          >
+          <button type="button" id="copy" data-sv="Kopiera">Copy</button>
+        </div>
+        <details>
+          <summary data-sv="Byt röst med ElevenLabs">Try your own ElevenLabs voice</summary>
+          <p
+            data-sv="Kopiera .env.example till .env på din dator. Fyll i ELEVENLABS_API_KEY och ELEVENLABS_VOICE_ID där. Håll filen privat."
+          >
+            Copy .env.example to .env on your computer. Set ELEVENLABS_API_KEY and ELEVENLABS_VOICE_ID there.
+            Keep that file private.
+          </p>
+          <p
+            data-sv="Kör npm run voice för att prova hälsningen. Starta sedan om med npm start. Rösten kostar krediter hos ElevenLabs."
+          >
+            Run npm run voice to replace just the greeting, then restart with npm start. Generating audio uses
+            your ElevenLabs credits.
+          </p>
+        </details>
+        <div class="footnotes">
+          <a href="https://github.com/Willayam/sorting-hat#readme" data-sv="Kod och guide"
+            >Source &amp; guide</a
+          >
+          <a href="./credits/Components.txt" data-sv="Tack till">Credits</a>
+        </div>
+      </form>
+    </dialog>
+    <script type="module" src="./src/main.ts"></script>
+  </body>
+</html>

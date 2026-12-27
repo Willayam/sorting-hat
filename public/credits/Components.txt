@@ -1,0 +1,16 @@
+The Sorting Hat uses the following local components.
+
+MediaPipe Tasks Vision, Face Landmarker and Selfie Segmenter, Google
+https://ai.google.dev/edge/mediapipe/solutions/vision/face_landmarker
+https://ai.google.dev/edge/mediapipe/solutions/vision/image_segmenter
+https://github.com/google-ai-edge/mediapipe
+Apache License 2.0.
+
+Three.js and bundled Three.js examples, MIT license
+https://threejs.org/
+
+Cinzel, Cormorant Garamond and Manrope via Fontsource
+SIL Open Font License. Font licenses are included here.
+
+Meshoptimizer decoder by Arseny Kapoulkine, MIT license
+https://github.com/zeux/meshoptimizer
